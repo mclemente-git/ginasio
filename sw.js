@@ -1,12 +1,15 @@
 /* Permite abrir la app sin conexión. Hay que subir VERSION en cada cambio para que llegue a los móviles. */
-const VERSION='5',CACHE='diario-gimnasio-'+VERSION;
+const VERSION='6',CACHE='diario-gimnasio-'+VERSION;
 /* las animaciones van aparte para no descargarlas otra vez en cada versión: sube este número solo si cambia alguna ya publicada */
 const ANIMACIONES='ejercicios-gimnasio-1';
 const ARCHIVOS=['./','almacen.js','manifest.webmanifest','iconos/icono-180.png','iconos/icono-192.png','iconos/icono-512.png',
   ...[400,500,600].map(n=>`fuentes/barlow-latin-${n}-normal.woff2`),...[600,700].map(n=>`fuentes/saira-condensed-latin-${n}-normal.woff2`)];
-const EJERCICIOS=['incline-leg-press','smith-machine-calf-raise','horizontal-leg-press','military-press','cable-lateral-raise','cable-rear-delt-fly',
+const EJERCICIOS=['incline-leg-press','smith-machine-calf-raise','horizontal-leg-press','military-press-mancuernas','cable-lateral-raise','cable-rear-delt-fly',
   'incline-dumbbell-press','flat-dumbbell-press','cable-triceps-pushdown','overhead-cable-triceps-extension',
-  'lat-pulldown','cable-pullover','ez-bar-curl','cable-hammer-curl'].flatMap(n=>[`ejercicios/${n}-mini.webp`,`ejercicios/${n}.webp`]);
+  'lat-pulldown','cable-pullover','ez-bar-curl','cable-hammer-curl',
+  'hip-thrust','lying-leg-curl','hip-adduction-machine','hip-abduction-machine',
+  'barbell-wrist-curl','dumbbell-reverse-wrist-curl','reverse-barbell-curl'].flatMap(n=>[`ejercicios/${n}-mini.webp`,`ejercicios/${n}.webp`])
+  .concat(['pierna','pecho','espalda','otros'].map(n=>`ejercicios/dia-${n}.webp`));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await c.addAll(ARCHIVOS.map(u=>new Request(u,{cache:'reload'})));
