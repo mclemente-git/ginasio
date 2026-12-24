@@ -1,20 +1,32 @@
 /* Permite abrir la app sin conexión. Hay que subir VERSION en cada cambio para que llegue a los móviles. */
-const VERSION='3',CACHE='diario-gimnasio-'+VERSION;
+const VERSION='4',CACHE='diario-gimnasio-'+VERSION;
+/* las animaciones van aparte para no descargarlas otra vez en cada versión: sube este número solo si cambia alguna ya publicada */
+const ANIMACIONES='ejercicios-gimnasio-1';
 const ARCHIVOS=['./','almacen.js','manifest.webmanifest','iconos/icono-180.png','iconos/icono-192.png','iconos/icono-512.png',
   ...[400,500,600].map(n=>`fuentes/barlow-latin-${n}-normal.woff2`),...[600,700].map(n=>`fuentes/saira-condensed-latin-${n}-normal.woff2`)];
+const EJERCICIOS=['incline-leg-press','smith-machine-calf-raise','horizontal-leg-press','military-press','cable-lateral-raise','cable-rear-delt-fly',
+  'incline-dumbbell-press','flat-dumbbell-press','cable-triceps-pushdown','overhead-cable-triceps-extension',
+  'lat-pulldown','cable-pullover','ez-bar-curl','cable-hammer-curl'].flatMap(n=>[`ejercicios/${n}-mini.webp`,`ejercicios/${n}.webp`]);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await c.addAll(ARCHIVOS.map(u=>new Request(u,{cache:'reload'})));
+  const a=await caches.open(ANIMACIONES);
+  await Promise.all(EJERCICIOS.map(async u=>{if(!await a.match(u))await a.add(u).catch(()=>{})}));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k.startsWith('diario-gimnasio-')&&k!==CACHE)await caches.delete(k);
+  for(const k of await caches.keys())if(/^(diario|ejercicios)-gimnasio-/.test(k)&&k!==CACHE&&k!==ANIMACIONES)await caches.delete(k);
   await self.clients.claim();
 })()));
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+  const u=new URL(e.request.url);
+  if(e.request.method!=='GET'||u.origin!==location.origin)return;
   e.respondWith((async()=>{
-    const c=await caches.open(CACHE);
-    return await c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})||fetch(e.request);
+    const anim=u.pathname.includes('/ejercicios/'),c=await caches.open(anim?ANIMACIONES:CACHE);
+    const hit=await c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true});
+    if(hit)return hit;
+    const r=await fetch(e.request);
+    if(anim&&r.ok)await c.put(e.request,r.clone());
+    return r;
   })());
 });
