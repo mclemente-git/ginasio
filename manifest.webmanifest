@@ -1,0 +1,17 @@
+{
+  "name": "Diario de gimnasio",
+  "short_name": "Gimnasio",
+  "description": "Rutinas, entrenos, calendario y fotos de progreso, guardados en tu dispositivo.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffc61a",
+  "theme_color": "#ffc61a",
+  "icons": [
+    {"src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
