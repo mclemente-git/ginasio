@@ -1,7 +1,7 @@
 {
   "name": "Diario de gimnasio",
   "short_name": "Gimnasio",
-  "description": "Rutinas, entrenos, calendario y fotos de progreso, guardados en tu dispositivo.",
+  "description": "Rutinas, entrenos, calendario y progreso, guardados en tu dispositivo.",
   "lang": "es",
   "id": "./",
   "start_url": "./",

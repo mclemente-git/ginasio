@@ -1,6 +1,6 @@
 # Diario de gimnasio
 
-App personal de gimnasio para el móvil: rutinas, entrenos, calendario, progreso y fotos. Funciona sin conexión.
+App personal de gimnasio para el móvil: rutinas, entrenos, calendario y progreso. Funciona sin conexión.
 
 Los datos se guardan solo en el dispositivo donde se usa la app. No se suben a este repositorio ni a ningún otro sitio.
 
