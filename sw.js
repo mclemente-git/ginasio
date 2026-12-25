@@ -1,15 +1,15 @@
 /* Permite abrir la app sin conexión. Hay que subir VERSION en cada cambio para que llegue a los móviles. */
-const VERSION='10',CACHE='diario-gimnasio-'+VERSION;
+const VERSION='11',CACHE='diario-gimnasio-'+VERSION;
 /* las animaciones van aparte para no descargarlas otra vez en cada versión: sube este número solo si cambia alguna ya publicada */
-const ANIMACIONES='ejercicios-gimnasio-1';
-const ARCHIVOS=['./','almacen.js','manifest.webmanifest','iconos/icono-180.png','iconos/icono-192.png','iconos/icono-512.png',
-  ...[400,500,600].map(n=>`fuentes/barlow-latin-${n}-normal.woff2`),...[600,700].map(n=>`fuentes/saira-condensed-latin-${n}-normal.woff2`)];
+const ANIMACIONES='ejercicios-gimnasio-2';
+const ARCHIVOS=['./','almacen.js','manifest.webmanifest','iconos/levantador-180.png','iconos/levantador-192.png','iconos/levantador-512.png',
+  ...[400,500,600].map(n=>`fuentes/barlow-latin-${n}-normal.woff2`),'fuentes/unbounded-latin-700-normal.woff2'];
 const EJERCICIOS=['incline-leg-press','smith-machine-calf-raise','horizontal-leg-press','military-press-mancuernas','cable-lateral-raise','cable-rear-delt-fly',
   'incline-dumbbell-press','flat-dumbbell-press','cable-triceps-pushdown','overhead-cable-triceps-extension',
   'lat-pulldown','cable-pullover','ez-bar-curl','cable-hammer-curl',
   'hip-thrust','lying-leg-curl','hip-adduction-machine','hip-abduction-machine',
-  'barbell-wrist-curl','dumbbell-reverse-wrist-curl','reverse-barbell-curl'].flatMap(n=>[`ejercicios/${n}-mini.webp`,`ejercicios/${n}.webp`])
-  .concat(['pierna','pecho','espalda','otros'].flatMap(n=>[`ejercicios/dia-${n}.webp`,`ejercicios/mapa-${n}.webp`]),'ejercicios/mapa.webp');
+  'barbell-wrist-curl','dumbbell-reverse-wrist-curl','reverse-barbell-curl'].flatMap(n=>[`ejercicios/discos/${n}-mini.webp`,`ejercicios/discos/${n}.webp`])
+  .concat(['pierna','pecho','espalda','otros'].flatMap(n=>[`ejercicios/discos/dia-${n}.webp`,`ejercicios/discos/mapa-${n}.webp`]),'ejercicios/discos/mapa.webp');
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await c.addAll(ARCHIVOS.map(u=>new Request(u,{cache:'reload'})));
