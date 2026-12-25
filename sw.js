@@ -1,8 +1,8 @@
 /* Permite abrir la app sin conexión. Hay que subir VERSION en cada cambio para que llegue a los móviles. */
-const VERSION='11',CACHE='diario-gimnasio-'+VERSION;
+const VERSION='12',CACHE='diario-gimnasio-'+VERSION;
 /* las animaciones van aparte para no descargarlas otra vez en cada versión: sube este número solo si cambia alguna ya publicada */
 const ANIMACIONES='ejercicios-gimnasio-2';
-const ARCHIVOS=['./','almacen.js','manifest.webmanifest','iconos/levantador-180.png','iconos/levantador-192.png','iconos/levantador-512.png',
+const ARCHIVOS=['./','almacen.js','manifest.webmanifest','iconos/levantador-blanco-180.png','iconos/levantador-blanco-192.png','iconos/levantador-blanco-512.png',
   ...[400,500,600].map(n=>`fuentes/barlow-latin-${n}-normal.woff2`),'fuentes/unbounded-latin-700-normal.woff2'];
 const EJERCICIOS=['incline-leg-press','smith-machine-calf-raise','horizontal-leg-press','military-press-mancuernas','cable-lateral-raise','cable-rear-delt-fly',
   'incline-dumbbell-press','flat-dumbbell-press','cable-triceps-pushdown','overhead-cable-triceps-extension',
