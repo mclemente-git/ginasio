@@ -190,20 +190,32 @@ function eligeDia(dia,{ss,its}){const b=cuenta(ss[0])||'bloque-otros',cat=S.cat|
  return lista('¿Qué ejercicios?',cat,1,unir(its.filter(i=>!hay.has(key(i.name))),l),new Set(its.map(i=>key(i.name))),'tac',dia)}
 /* ejercicios con animación. cat: tanda en la que se añaden solos a su bloque, una única vez */
 const CAT=[...['Incline Leg Press','Smith Machine Calf Raise','Horizontal Leg Press','Military Press','Cable Lateral Raise','Cable Rear Delt Fly'].map(n=>['bloque-pierna',n]),...['Incline Dumbbell Press','Flat Dumbbell Press','Cable Triceps Pushdown','Overhead Cable Triceps Extension'].map(n=>['bloque-pecho',n]),...['Lat Pulldown','Cable Pullover','EZ Bar Curl','Cable Hammer Curl'].map(n=>['bloque-espalda',n])].map(([b,name])=>({b,name,cat:1}));
-CAT.push(...[['bloque-pierna','Hip Thrust'],['bloque-pierna','Lying Leg Curl'],['bloque-pierna','Hip Adduction Machine'],['bloque-pierna','Hip Abduction Machine'],['bloque-otros','Barbell Wrist Curl'],['bloque-otros','Dumbbell Reverse Wrist Curl'],['bloque-otros','Reverse Barbell Curl']].map(([b,name])=>({b,name,cat:2})));
+CAT.push(...[['bloque-pierna','Hip Thrust'],['bloque-pierna','Lying Leg Curl'],['bloque-pierna','Hip Adduction Machine'],['bloque-pierna','Hip Abduction Machine']].map(([b,name])=>({b,name,cat:2})));
+CAT.push(...[['bloque-pierna','Seated Leg Extension'],['bloque-pecho','High-to-Low Cable Fly'],['bloque-pecho','Cable Fly'],['bloque-pecho','Low-to-High Cable Fly'],['bloque-pecho','Pec Deck'],['bloque-espalda','V-Grip Lat Pulldown'],['bloque-otros','Dumbbell Wrist Curl'],['bloque-otros','Cable Reverse Wrist Curl'],['bloque-otros','Machine Crunch']].map(([b,name])=>({b,name,cat:3})));
 /* animaciones cuyo archivo no se llama como el ejercicio */
 const ARCH={'military-press':'military-press-mancuernas'},arch=a=>'ejercicios/discos/'+(ARCH[a]||a);
-const slug=n=>key(n).replace(/[^a-z0-9]+/g,'-'),ANIM=new Set(CAT.map(c=>slug(c.name)));
+const slug=n=>key(n).replace(/[^a-z0-9]+/g,'-'),ANIM=new Set([...CAT.map(c=>slug(c.name)),'reverse-barbell-curl']);// el último ya no se ofrece, pero puede estar en entrenos guardados
 const anim=e=>ANIM.has(e.anim)?e.anim:ANIM.has(slug(e.name))?slug(e.name):'';
 const mini=e=>{const a=anim(e),u=e.asset&&almacen.url(e.asset);return u||a?`<img class="thumb" src="${u?esc(u):arch(a)+'-mini.webp'}" alt="">`:`<span class="sinf" aria-hidden="true">${esc(String(e.name||'').trim().charAt(0).toUpperCase())}</span>`};
-function sembrar(){/* el press militar pasó de barra a mancuernas en la tanda 2 */
+/* cambia el nombre de un ejercicio en todo lo guardado. Si el nuevo ya existe, los une y se queda con los datos más recientes */
+function renombra(de,a){const k=key(de),i=lid(de),o=lid(a),x=e=>({...e,name:a,anim:slug(a)});
+ if(i&&o&&i!==o){if(num(C.lib[i].at)>num(C.lib[o].at))save('lib',o,{...x(C.lib[i]),borrado:false});save('lib',i,null)}else if(i)save('lib',i,x(C.lib[i]));
+ for(const{id,...d}of all('routines'))if(arr(d.exercises).some(e=>key(e.name)===k))save('routines',id,{...d,exercises:unir(d.exercises.map(e=>key(e.name)===k?x(e):e))});
+ for(const{id,...d}of all('log'))if(key(d.name)===k)save('log',id,{...d,name:a});
+ for(const{id,...d}of all('sessions'))if(arr(d.items).some(e=>key(e.name)===k))save('sessions',id,{...d,items:d.items.map(e=>key(e.name)===k?x(e):e)})}
+/* deja un solo documento por ejercicio: al restaurar una copia en una app recién instalada se juntan los suyos y los de fábrica */
+function unicos(){const g={};for(const e of lib())(g[key(e.name)]??=[]).push(e);
+ for(const l of Object.values(g))if(l.length>1){const[q,...z]=l.sort((a,b)=>num(b.at)-num(a.at)||(a.id<b.id?-1:1)),f=q.asset||z.find(e=>e.asset)?.asset;if(f&&f!==q.asset){const{id,...d}=q;save('lib',id,{...d,asset:f})}for(const e of z)save('lib',e.id,null)}}
+function sembrar(){/* tanda 3: los de antebrazo pasan a mancuernas y polea, y se retira el de barra (su historial se conserva) */
+ unicos();if(num(C.routines['bloque-otros']?.cat)===2){renombra('Barbell Wrist Curl','Dumbbell Wrist Curl');renombra('Dumbbell Reverse Wrist Curl','Cable Reverse Wrist Curl');const n='Reverse Barbell Curl',i=lid(n);for(const b of BLOQ)quitar(b.id,n);if(i)save('lib',i,{...C.lib[i],borrado:true})}
+ /* el press militar pasó de barra a mancuernas en la tanda 2 */
  if(num(C.routines['bloque-pierna']?.cat)===1){const x=e=>e.anim==='military-press'&&e.bar;for(const id in C.lib)if(x(C.lib[id]))save('lib',id,{...C.lib[id],bar:false});for(const id in C.routines){const q=C.routines[id];if(arr(q.exercises).some(x))save('routines',id,{...q,exercises:q.exercises.map(e=>x(e)?{...e,bar:false}:e)})}}
  for(const b of BLOQ){const nu=CAT.filter(c=>c.b===b.id&&c.cat>num(C.routines[b.id]?.cat));if(!nu.length)continue;const r=C.routines[b.id]||{name:b.name,days:[],order:BLOQ.indexOf(b),exercises:[]},hay=new Set(arr(r.exercises).map(e=>key(e.name)));
- r.exercises=[...arr(r.exercises),...nu.filter(c=>!hay.has(key(c.name))).map(c=>({...EX(c.name,3,10,0,c.name==='Reverse Barbell Curl',90),anim:slug(c.name)}))];r.cat=Math.max(...nu.map(c=>c.cat));save('routines',b.id,r)}}
+ r.exercises=[...arr(r.exercises),...nu.filter(c=>!hay.has(key(c.name))).map(c=>({...EX(c.name,3,10,0,0,90),anim:slug(c.name)}))];r.cat=Math.max(...nu.map(c=>c.cat));save('routines',b.id,r)}}
 /* biblioteca: un documento por ejercicio en lib, con su categoría (uno de los bloques). Las rutinas guardan una copia de sus datos y se enlazan por nombre.
    Solo se añade lo que falta: nunca cambia ni borra lo que ya hay en el dispositivo. Al borrar un ejercicio se marca con borrado y su historial se conserva */
 const lib=()=>all('lib').filter(e=>!e.borrado).sort((a,b)=>String(a.name).localeCompare(b.name,'es'));
-const lid=n=>Object.keys(C.lib).find(i=>key(C.lib[i].name)===key(n));
+const lid=n=>{const k=key(n),l=Object.keys(C.lib).filter(i=>key(C.lib[i].name)===k);return l.find(i=>!C.lib[i].borrado)||l[0]};
 const CAMPOS=['name','sets','reps','kg','bar','rest','asset','anim','mode','modos','at'];
 const copia=e=>Object.fromEntries(CAMPOS.filter(c=>e[c]!==undefined).map(c=>[c,structuredClone(e[c])]));
 function alta(e,cat){const i=lid(e.name);if(i){if(C.lib[i].borrado)save('lib',i,{...C.lib[i],borrado:false});return i}const id=uid();save('lib',id,{...EX('',3,10,0,0,90),...copia(e),anim:anim(e),cat:bloq(cat)?cat:'bloque-otros'});return id}
@@ -245,7 +257,7 @@ function cabecera(){const sub=S.fic||S.ses||S.ed,cal=S.v==='calendario'&&!sub,t=
  return `${izq}${LOGO}<div class="der">${der}<button class="ib" data-a="aj" aria-label="Ajustes" aria-expanded="${S.aj}">${DOTS}</button></div>${S.aj?`<div id="aj" class="${S.ajv?'':'abre'}" role="region" aria-label="Ajustes"><h2>Copia de seguridad</h2>${copiaSeg()}</div>`:''}`}
 let mapaV=new Set();
 function hoy(){const t=today(),d=new Date(),op=opened(),wk=[...Array(7)].map((_,i)=>plus(lunes(d),i)),h=hechos(d);
- const capas=BLOQ.filter(b=>h.has(b.id)).map(b=>`<img class="${mapaV.has(b.id)?'':'entra'}" src="ejercicios/discos/mapa-${b.id.slice(7)}.webp" alt="">`).join('');mapaV=h;
+ const capas=BLOQ.filter(b=>h.has(b.id)).map(b=>`<img class="${mapaV.has(b.id)?'':'entra'}" src="ejercicios/discos/mapa-${b.id==='bloque-otros'?'otros-2':b.id.slice(7)}.webp" alt="">`).join('');mapaV=h;
  return `<div class="in hoy">${instalar()}${op?`<button class="pri" data-a="ses" data-x="${op.id}">Continuar ${esc(op.name)}</button>`:''}
  <section>${marcar(t)}${S.msg?`<p class="mut" role="status">${esc(S.msg)}</p>`:''}</section>
  <section class="sem">${barra(d)}
@@ -406,7 +418,7 @@ async function shrink(f){const u=URL.createObjectURL(f);try{const i=new Image();
 addEventListener('change',async e=>{const t=e.target,a=t.dataset?.f,f=t.files?.[0];
  if(a==='ren'){const E=FE(),n=t.value.trim(),k=key(E.name);if(!n)return render();{const o=lid(n);if(o&&o!==S.fic&&!C.lib[o].borrado){S.msg='Ya existe un ejercicio con ese nombre.';return render()}}E.anim=anim(E);E.name=n;sf(k);for(const l of all('log'))if(key(l.name)===k){const{id,...d}=l;save('log',id,{...d,name:n})}for(const s of all('sessions'))if(arr(s.items).some(i=>key(i.name)===k)){const{id,...d}=s;save('sessions',id,{...d,items:d.items.map(i=>key(i.name)===k?{...i,name:n}:i)})}return soft()}
  if(!a||!f)return;const ed=S.ed,fi=S.fic,x=t.dataset.x;
- if(a==='imp'){try{const j=JSON.parse(await f.text());if(j.app!=='diario-gimnasio')throw 0;let n=0;await almacen.importar(j.fotos);for(const c of COLS)for(const[i,d]of Object.entries(j[c]||{}))if(okId(i)&&d&&typeof d==='object'&&!Array.isArray(d)&&(!/^(sessions|photos|log)$/.test(c)||/^\d{4}-\d\d-\d\d$/.test(d.date))&&(c!=='body'||/^\d{4}-\d\d-\d\d$/.test(i))){if(c==='photos'&&!almacen.url(d.asset))continue;for(const e of[...arr(d.exercises),...arr(d.items)])if(e?.asset&&!almacen.url(e.asset))e.asset='';save(c,i,d);n++}biblio();S.msg=n+' elementos restaurados.'}catch{S.msg='Ese archivo no es una copia de esta app.'}return render()}
+ if(a==='imp'){try{const j=JSON.parse(await f.text());if(j.app!=='diario-gimnasio')throw 0;let n=0;await almacen.importar(j.fotos);for(const c of COLS)for(const[i,d]of Object.entries(j[c]||{}))if(okId(i)&&d&&typeof d==='object'&&!Array.isArray(d)&&(!/^(sessions|photos|log)$/.test(c)||/^\d{4}-\d\d-\d\d$/.test(d.date))&&(c!=='body'||/^\d{4}-\d\d-\d\d$/.test(i))){if(c==='photos'&&!almacen.url(d.asset))continue;for(const e of[...arr(d.exercises),...arr(d.items)])if(e?.asset&&!almacen.url(e.asset))e.asset='';if(c==='lib')for(const o in C.lib)if(o!==i&&!(o in j.lib)&&key(C.lib[o].name)===key(d.name)&&!C.lib[o].at&&!C.lib[o].asset)save('lib',o,null);save(c,i,d);n++}sembrar();biblio();S.msg=n+' elementos restaurados.'}catch{S.msg='Ese archivo no es una copia de esta app.'}return render()}
  S.msg='Guardando foto…';const lb=t.closest('.btn');if(lb)lb.firstChild.data='Guardando…';
  try{const r=await assets.upload(await shrink(f));if(fi){S.fic=fi;C.lib[fi].asset=r.id;sf()}else{const q=C.routines[ed];if(q?.exercises[x]){q.exercises[x].asset=r.id;save('routines',ed,q)}}S.msg=''}catch{S.msg='No se ha podido guardar la foto. Puede que falte espacio en el dispositivo.';err=a==='ex'?S.msg:err;status()}render()});
 
