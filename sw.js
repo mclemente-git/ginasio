@@ -1,5 +1,5 @@
 /* Permite abrir la app sin conexión. Hay que subir VERSION en cada cambio para que llegue a los móviles. */
-const VERSION='13',CACHE='diario-gimnasio-'+VERSION;
+const VERSION='14',CACHE='diario-gimnasio-'+VERSION;
 /* las animaciones van aparte para no descargarlas otra vez en cada versión: sube este número solo si cambia alguna ya publicada */
 const ANIMACIONES='ejercicios-gimnasio-2';
 const ARCHIVOS=['./','almacen.js','manifest.webmanifest','iconos/levantador-blanco-180.png','iconos/levantador-blanco-192.png','iconos/levantador-blanco-512.png',
@@ -27,7 +27,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   e.respondWith((async()=>{
     const anim=u.pathname.includes('/ejercicios/'),c=await caches.open(anim?ANIMACIONES:CACHE);
-    const hit=await c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true});
+    const hit=await(anim?c.match(u.origin+u.pathname):c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true}));
     if(hit)return hit;
     const r=await fetch(e.request);
     if(anim&&r.ok)await c.put(e.request,r.clone());
