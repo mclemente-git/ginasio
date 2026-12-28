@@ -77,6 +77,8 @@ nav [aria-current]{color:var(--ink);font-weight:600}nav button span{border-botto
 .mapa{position:relative;flex:1 0 150px;max-height:min(calc((100vw - 32px)*.97),480px)}.mapa img{position:absolute;inset:0;margin:auto;height:100%;width:auto;aspect-ratio:33/32}.mapa .entra{animation:aparece .7s ease-out}
 .carga{padding:10px 14px;text-align:center}.carga svg{display:block;width:100%;max-width:420px;margin:auto}
 .marca{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.marca>button{flex-direction:column;justify-content:flex-start;gap:6px;border:0;border-radius:12px;padding:2px 0;font-size:14px;line-height:1.15}.marca .disco{width:min(17.4vw,9.2vh,84px);height:auto}.marca .on{animation:pon .22s ease-out}@keyframes pon{from{transform:scale(.8)}}
+.equis{width:46px;padding:0;border-color:transparent;color:var(--red);margin-left:auto;display:flex}.equis svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#preg{width:min(340px,calc(100vw - 40px));padding:22px 20px 20px;border:0;border-radius:18px;background:var(--soft);color:var(--ink);margin:auto}#preg::backdrop{background:#0008}#preg p{margin:0 0 20px;font-size:18px}#preg #preg-t{margin:0 0 8px;font:700 18px/1.25 Unbounded,sans-serif}#preg div{display:flex;gap:10px}#preg button{flex:1}#preg [hidden]{display:none}.rojo{background:var(--red);border-color:var(--red);color:#fff}
 .hoyb{width:100%;margin-top:10px;border-color:var(--borde)}
 .eq{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center}.eq i{height:20px;border-radius:6px}.eq b{min-width:1ch;text-align:right}.eq p{grid-column:1/-1}
 .chips{display:flex;gap:6px}.chips button{flex:1 1 auto;border:2px solid transparent;border-radius:99px;background:var(--soft);padding:6px 8px;min-height:44px;font-size:14px;gap:6px}.chips [aria-pressed=true]{border-color:var(--ink)}.chips .tod[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -102,6 +104,7 @@ summary{cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:
 @media(prefers-reduced-motion:no-preference){.set button,.day{transition:background .15s}}
 </style></head><body>
 <header id="cab"><span></span><span></span></header><div id="velo" data-a="aj" hidden></div>
+<dialog id="preg" aria-labelledby="preg-t" aria-describedby="preg-d"><p id="preg-t"></p><p id="preg-d"></p><div><button id="preg-no">Cancelar</button><button id="preg-si"></button></div></dialog>
 <main id="m"><div class="in"><p>Cargando tus datos…</p></div></main>
 <div id="st" role="status" hidden></div>
 <div id="rest" hidden><span>Descanso</span><span class="big" id="rt"></span><button data-a="restplus">+30 s</button><button data-a="reststop">Saltar</button></div>
@@ -299,7 +302,7 @@ function ficha(){const e=FE(),d=S.d,a=anim(e),u=e.asset&&almacen.url(e.asset),h=
  <label class="kg">Peso (kg)<input id="f-kg" inputmode="decimal" data-i="d.kg" value="${esc(d.kg)}"></label>
  <button class="pri" data-a="fsave" style="max-width:480px">Guardar</button><p role="status">${esc(S.msg)}</p></section>
  <section><h2>Progreso de peso</h2>${pts.length?nums(pts)+'<div class="chart" id="c3"></div>':'<p class="mut">El gráfico aparecerá cuando guardes tu primer peso o termines un entreno.</p>'}
- <h2>Historial</h2>${h.length?`<table><thead><tr><th>Fecha</th><th>Kg</th><th>Reps × series</th><th></th></tr></thead><tbody>${h.slice().reverse().slice(0,S.todo?1e4:15).map(x=>`<tr><td>${fd(x.d,{day:'numeric',month:'short',year:'2-digit'})}${x.id?'':'<small>Entreno</small>'}</td><td><b>${kg(x.kg)}</b></td><td>${x.reps} × ${x.sets}</td><td>${x.id?`<button class="lite del" data-a="arm" data-id="l${x.id}" data-then="ldel" data-x="${x.id}">${S.arm==='l'+x.id?'¿Seguro?':'Borrar'}</button>`:''}</td></tr>`).join('')}</tbody></table>${h.length>15&&!S.todo?'<button data-a="todo">Ver todo el historial</button>':''}`:'<p class="mut">Cada vez que pulses Guardar se añadirá una fila aquí.</p>'}
+ <h2>Historial</h2>${h.length?`<table><thead><tr><th>Fecha</th><th>Kg</th><th>Reps × series</th><th></th></tr></thead><tbody>${h.slice().reverse().slice(0,S.todo?1e4:15).map(x=>`<tr><td>${fd(x.d,{day:'numeric',month:'short',year:'2-digit'})}${x.id?'':'<small>Entreno</small>'}</td><td><b>${kg(x.kg)}</b></td><td>${x.reps} × ${x.sets}</td><td>${x.id?`<button class="equis" data-a="ldel" data-x="${x.id}" aria-label="Borrar ${kg(x.kg)} kg del ${fd(x.d,{day:'numeric',month:'long'})}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</td></tr>`).join('')}</tbody></table>${h.length>15&&!S.todo?'<button data-a="todo">Ver todo el historial</button>':''}`:'<p class="mut">Cada vez que pulses Guardar se añadirá una fila aquí.</p>'}
  <h2>En tus rutinas</h2><p class="mut">Toca un día para añadir o quitar este ejercicio.</p><div class="row">${BLOQ.map(b=>{const on=en(b.id,e.name);return `<button class="${on?'pri':''}" data-a="dia" data-x="${b.id}" aria-pressed="${on}">${on?'✓ ':''}${b.name}</button>`}).join('')}</div>
  <details ${S.mas?'open':''}><summary data-a="mas">Más opciones</summary><div><label>Nombre<input id="f-name" data-f="ren" value="${esc(e.name)}"></label><label>Categoría<select id="f-cat" data-i="f.cat">${catOps(e.cat)}</select></label><label>Pausa entre series (s)<input id="f-rest" inputmode="numeric" data-i="f.rest" value="${num(e.rest)}"></label><div class="row"><button data-a="fbar" aria-pressed="${!!e.bar}">${e.bar?'Con barra':'Sin barra'}</button>${file('ex',u?'Cambiar foto':'Añadir foto','f')}</div><p class="mut">"Con barra" muestra los discos que hay que cargar, contando una barra de 20 kg.</p><div>${arm('fq','Borrar ejercicio','fdel')}</div><p class="mut">Al borrarlo sale también de tus rutinas. Sus entrenos e historial se conservan y vuelven si lo creas otra vez con el mismo nombre.</p><div></div></div></details></section></div>`}
 function editor(id,r){if(bloq(id))return bloque(id);return `<div class="hero"><h1>${bloq(id)?bloq(id).name:'Editar rutina'}</h1></div><div class="in">${bloq(id)?'':`<section>
@@ -376,9 +379,12 @@ const A={
  abrir:id=>{const e=C.lib[id];if(!e)return;S.pos={...S.pos,[prev]:M.scrollTop};Object.assign(S,{fic:id,mas:false,todo:false,msg:'',d:{reps:num(e.reps),sets:num(e.sets),kg:startKg(e)?kg(startKg(e)):''}})},
  fic:x=>A.abrir(lid(x)||(key(x)?alta({name:x},S.ed):'')),mas:()=>{S.mas=!S.mas},todo:()=>{S.todo=true},
  fsave:()=>{const e=FE(),v={reps:Math.round(num(S.d.reps)),sets:Math.round(num(S.d.sets)),kg:num(S.d.kg)};if(!v.reps||!v.sets){S.msg='Pon las repeticiones y las series para guardar.';return}
+  const txt=`${kg(v.kg)} kg, ${v.reps} × ${v.sets}`,a=iso(lunes(new Date())),z=iso(plus(lunes(new Date()),6)),ya=hist(e.name).find(x=>x.id&&x.d>=a&&x.d<=z&&x.kg===v.kg&&x.reps===v.reps&&x.sets===v.sets);
+  S.msg='';
+  if(ya)return preguntar('Ya lo tienes esta semana',`${txt}, del ${fd(ya.d,{weekday:'long',day:'numeric'})}. No se guarda otra vez.`);
   /* los registros antiguos conservan su tipo (fuerza o reps), pero ya no se distingue */
-  const at=Date.now();Object.assign(e,v,{at});sf();save('log',uid(),{date:today(),at,name:e.name,...v});S.msg='Guardado en el historial.'},
- ldel:x=>save('log',x,null),fbar:()=>{const e=FE();e.bar=!e.bar;sf()},
+  preguntar('¿Guardar este peso?',txt,'Guardar',()=>{const at=Date.now();Object.assign(e,v,{at});sf();save('log',uid(),{date:today(),at,name:e.name,...v});S.msg='Guardado en el historial.'})},
+ ldel:x=>{const l=hist(FE().name).find(h=>h.id===x);if(l)preguntar('¿Borrar este registro?',`${fd(l.d,{day:'numeric',month:'short'})}: ${kg(l.kg)} kg, ${l.reps} × ${l.sets}`,'Borrar',()=>{save('log',x,null);S.msg=''},true)},fbar:()=>{const e=FE();e.bar=!e.bar;sf()},
  fdel:()=>{const e=FE();for(const b of BLOQ)quitar(b.id,e.name);e.borrado=true;save('lib',S.fic,e);S.fic=null},
  dia:x=>{const e=FE();en(x,e.name)?quitar(x,e.name):poner(x,e)},pon:(x,b)=>{const e=C.lib[lid(x)],d=b.dataset.j;if(en(d,x))quitar(d,x);else if(e)poner(d,e)},
  filtro:x=>{S.cat=S.cat===x?'':x},ladd:()=>{const i=$('#nl'),n=i.value.trim();if(!n)return i.focus();i.value='';S.pick='';A.abrir(alta({name:n},$('#nl-cat').value))},
@@ -400,6 +406,10 @@ const A={
  csv:()=>{const q=v=>'"'+String(v??'').replace(/^(?=[=+\-@])/,"'").replace(/"/g,'""')+'"',L=[['Fecha','Entreno','Ejercicio','Serie','Kg','Reps'].join(';')];for(const s of sessions().reverse())for(const i of arr(s.items))done(i).forEach((x,j)=>L.push([s.date,q(s.name),q(i.name),j+1,String(num(x.kg)).replace('.',','),num(x.reps)].join(';')));dlsave('gimnasio-'+today()+'.csv','\ufeff'+L.join('\r\n'))},
  restplus:()=>{restEnd+=3e4;beep();tickRest()},reststop:()=>stopRest()};
 function dlsave(filename,data){dl.save({filename,data}).then(()=>S.msg='Copia lista.',e=>S.msg=e?.code==='declined'?'Descarga cancelada.':'No se ha podido guardar el archivo. Prueba otra vez.').then(soft)}
+/* aviso de confirmación; los toques del primer instante se ignoran para que un doble toque no confirme solo */
+let alSi=null,abierto=0;
+function preguntar(t,d,si,fn,borra){$('#preg-t').textContent=t;$('#preg-d').textContent=d;const b=$('#preg-si');b.hidden=!si;b.textContent=si||'';b.className=borra?'rojo':'pri';$('#preg-no').textContent=si?'Cancelar':'Entendido';alSi=fn;abierto=Date.now();document.activeElement?.blur();$('#preg').showModal()}
+$('#preg').addEventListener('click',e=>{if(Date.now()-abierto<400)return;const si=e.target.id==='preg-si';if(!si&&e.target.id!=='preg-no'&&e.target.id!=='preg')return;const fn=alSi;alSi=null;$('#preg').close();if(si&&fn){fn();render()}});
 let osc=null;
 function beep(){try{osc?.stop()}catch{}try{audio??=new AudioContext();audio.resume();osc=audio.createOscillator();const g=audio.createGain();g.gain.value=.15;osc.frequency.value=880;osc.connect(g).connect(audio.destination);const t=audio.currentTime+Math.max(0,(restEnd-Date.now())/1000);osc.start(t);osc.stop(t+.5)}catch{}}
 function rest(s){restEnd=Date.now()+s*1000;beep();clearInterval(restTick);restTick=setInterval(tickRest,300);tickRest()}
