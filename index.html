@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Diario de gimnasio</title>
+<title>Inacio</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';img-src 'self' blob: data:;style-src 'self' 'unsafe-inline';script-src 'self' 'unsafe-inline';connect-src 'self' data:;object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gimnasio">
+<meta name="apple-mobile-web-app-title" content="Inacio">
+<link rel="preload" href="fuentes/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/levantador-blanco-192.png">
 <link rel="apple-touch-icon" href="iconos/levantador-blanco-180.png">
@@ -101,8 +102,12 @@ summary{cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:
 #rest{background:var(--ink);color:var(--bg);padding:8px 16px;display:flex;align-items:center;gap:10px}#rest .big{flex:1}#rest button{border-color:currentColor}
 #st{background:var(--soft);padding:8px 16px;font-size:15px}[hidden]{display:none!important}
 @media(min-width:900px){#cab{order:-2}nav{order:-1;border-top:0;border-bottom:1.5px solid var(--line);padding-inline:max(16px,calc(50% - 520px))}nav button{flex-direction:row;min-height:56px;font-size:16px;gap:8px}.two{grid-template-columns:1fr 1fr;gap:26px 48px}.hero.w{grid-template-columns:1fr 1.2fr;align-items:center}}
+/* animación de inicio; si el script fallase, se quita sola a los 5 s */
+#ini{position:fixed;inset:0;z-index:20;display:grid;place-items:center;animation:quita 0s 5s forwards}@keyframes quita{to{visibility:hidden}}#ini i{position:absolute;inset:0;background:var(--soft)}#ini svg{position:relative;width:min(56vw,250px);overflow:visible;opacity:0;transform-origin:0 0;will-change:transform}#ini b{position:absolute;left:0;right:0;top:calc(50% + min(25.5vw,114px) + 26px);text-align:center;font:700 34px/1.2 Unbounded,'Arial Black',sans-serif;letter-spacing:.01em}#ini span{display:inline-block;opacity:0}
+.ini #cab .logo{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){.set button,.day{transition:background .15s}}
 </style></head><body>
+<div id="ini" aria-hidden="true"><i></i><svg viewBox="0 0 110 100"></svg><b></b></div>
 <header id="cab"><span></span><span></span></header><div id="velo" data-a="aj" hidden></div>
 <dialog id="preg" aria-labelledby="preg-t" aria-describedby="preg-d"><p id="preg-t"></p><p id="preg-d"></p><div><button id="preg-no">Cancelar</button><button id="preg-si"></button></div></dialog>
 <main id="m"><div class="in"><p>Cargando tus datos…</p></div></main>
@@ -403,8 +408,8 @@ const A={
  eadd:()=>{(R().exercises??=[]).push(EX('',3,10,0,0,90));sr();setTimeout(()=>document.getElementById('e-n-'+(R().exercises.length-1))?.focus(),30)},
  ebar:x=>{const e=R().exercises[x];e.bar=!e.bar;sr()},edel:x=>{R().exercises.splice(x,1);sr()},
  eup:x=>{const a=R().exercises;[a[x-1],a[x]]=[a[x],a[x-1]];sr()},
- exp:async()=>{S.msg='Preparando la copia…';render();try{const fotos=await almacen.exportar();dlsave('gimnasio-'+today()+'.json',new Blob([JSON.stringify({app:'diario-gimnasio',v:2,...C,fotos})],{type:'application/json'}))}catch{S.msg='No se ha podido preparar la copia.';render()}},
- csv:()=>{const q=v=>'"'+String(v??'').replace(/^(?=[=+\-@])/,"'").replace(/"/g,'""')+'"',L=[['Fecha','Entreno','Ejercicio','Serie','Kg','Reps'].join(';')];for(const s of sessions().reverse())for(const i of arr(s.items))done(i).forEach((x,j)=>L.push([s.date,q(s.name),q(i.name),j+1,String(num(x.kg)).replace('.',','),num(x.reps)].join(';')));dlsave('gimnasio-'+today()+'.csv','\ufeff'+L.join('\r\n'))},
+ exp:async()=>{S.msg='Preparando la copia…';render();try{const fotos=await almacen.exportar();dlsave('inacio-'+today()+'.json',new Blob([JSON.stringify({app:'diario-gimnasio',v:2,...C,fotos})],{type:'application/json'}))}catch{S.msg='No se ha podido preparar la copia.';render()}},
+ csv:()=>{const q=v=>'"'+String(v??'').replace(/^(?=[=+\-@])/,"'").replace(/"/g,'""')+'"',L=[['Fecha','Entreno','Ejercicio','Serie','Kg','Reps'].join(';')];for(const s of sessions().reverse())for(const i of arr(s.items))done(i).forEach((x,j)=>L.push([s.date,q(s.name),q(i.name),j+1,String(num(x.kg)).replace('.',','),num(x.reps)].join(';')));dlsave('inacio-'+today()+'.csv','\ufeff'+L.join('\r\n'))},
  restplus:()=>{restEnd+=3e4;beep();tickRest()},reststop:()=>stopRest()};
 function dlsave(filename,data){dl.save({filename,data}).then(()=>S.msg='Copia lista.',e=>S.msg=e?.code==='declined'?'Descarga cancelada.':'No se ha podido guardar el archivo. Prueba otra vez.').then(soft)}
 /* aviso de confirmación; los toques del primer instante se ignoran para que un doble toque no confirme solo */
@@ -440,8 +445,37 @@ addEventListener('change',async e=>{const t=e.target,a=t.dataset?.f,f=t.files?.[
  S.msg='Guardando foto…';const lb=t.closest('.btn');if(lb)lb.firstChild.data='Guardando…';
  try{const r=await assets.upload(await shrink(f));if(fi){S.fic=fi;C.lib[fi].asset=r.id;sf()}else{const q=C.routines[ed];if(q?.exercises[x]){q.exercises[x].asset=r.id;save('routines',ed,q)}}S.msg=''}catch{S.msg='No se ha podido guardar la foto. Puede que falte espacio en el dispositivo.';err=a==='ex'?S.msg:err;status()}render()});
 
+/* animación de inicio: carga los discos, levanta la barra hasta la postura del logo y vuela a su sitio en la cabecera */
+function inicio(){const I=$('#ini'),v=I.querySelector('svg'),raiz=document.documentElement,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;let fin=false;
+ const acaba=()=>{raiz.classList.remove('ini');I.remove();precargar()};
+ const sale=()=>{if(fin)return;fin=true;const o={duration:quieto?250:520,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'},a=v.getBoundingClientRect(),b=$('#cab .logo')?.getBoundingClientRect();
+  I.querySelector('i').animate([{opacity:1},{opacity:0}],o);rotulo.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'});
+  const f=b&&!quieto?v.animate([{transform:'none'},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}],o):v.animate([{opacity:1},{opacity:0}],o);f.onfinish=acaba;f.oncancel=acaba};
+ v.innerHTML=LOGO.replace(/^<svg[^>]*>|<\/svg>$/g,'');raiz.classList.add('ini');const rotulo=I.querySelector('b');rotulo.innerHTML=[...'Inacio'].map(x=>`<span>${x}</span>`).join('');const letras=[...rotulo.children];
+ if(quieto){v.style.opacity=1;letras.forEach(l=>l.style.opacity=1);setTimeout(sale,450);return}
+ const [barra,brazos,torso,piernas]=v.querySelectorAll('path'),cabeza=v.querySelector('circle'),discos=[...v.querySelectorAll('rect')];
+ const tramo=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),suave=x=>x*x*x*(x*(6*x-15)+10),llega=x=>1-(1-x)**3,mez=(a,b,x)=>a+(b-a)*x;
+ /* articulación entre dos puntos con los dos huesos de largo fijo; lado elige hacia dónde dobla */
+ const dobla=(x,y,X,Y,l,m,lado)=>{const dx=X-x,dy=Y-y,d=Math.max(.01,Math.min(Math.hypot(dx,dy),l+m)),a=(l*l-m*m+d*d)/(2*d),h=Math.sqrt(Math.max(0,l*l-a*a))*lado;return[x+(dx*a-dy*h)/d,y+(dy*a+dx*h)/d]};
+ const n=x=>x.toFixed(2);
+ const pinta=t=>{
+  const baja=suave(tramo(t,620,860)),sube=suave(tramo(t,820,1160)),encaja=suave(tramo(t,1080,1480));
+  const c=-15+7*baja-11*sube+19*encaja,y=mez(47+c,20+c,suave(tramo(t,880,1200)));
+  v.style.opacity=llega(tramo(t,0,260));
+  barra.setAttribute('d',`M4 ${n(y)}H106`);
+  const [ex,ey]=dobla(35,y+1,40,45+c,12.26,12.26,1),e=`${n(ex)} ${n(ey)}`,E=`${n(110-ex)} ${n(ey)}`;
+  brazos.setAttribute('d',`M35 ${n(y+1)}L${e}L40 ${n(45+c)}Q42 ${n(50+c)} 48 ${n(50+c)}H62Q68 ${n(50+c)} 70 ${n(45+c)}L${E}L75 ${n(y+1)}`);
+  torso.setAttribute('transform',`translate(0 ${n(c)})`);cabeza.setAttribute('transform',`translate(0 ${n(c)})`);
+  const [kx,ky]=dobla(49,71+c,33,95,22.36,28.64,1);
+  piernas.setAttribute('d',`M49 ${n(71+c)}L${n(kx)} ${n(ky)}L33 95H25M61 ${n(71+c)}L${n(110-kx)} ${n(ky)}L77 95H85`);
+  discos.forEach((d,i)=>{const p=llega(tramo(t,i<2?330:160,i<2?680:510));d.setAttribute('transform',`translate(${n((i%2?1:-1)*46*(1-p))} ${n(y-20)})`);d.style.opacity=Math.min(1,p*1.6)});
+  letras.forEach((l,i)=>{const p=llega(tramo(t,1080+i*45,1440+i*45));l.style.opacity=p;l.style.transform=`translateY(${n(14*(1-p))}px)`})};
+ /* el reloj avanza como mucho 34 ms por fotograma: si el móvil se atasca al arrancar, la animación espera en vez de dar un salto */
+ let t=0,antes;const paso=ahora=>{if(fin)return;t+=antes===undefined?0:Math.min(34,ahora-antes);antes=ahora;pinta(t);t<1950?requestAnimationFrame(paso):sale()};
+ pinta(0);requestAnimationFrame(paso);I.addEventListener('pointerdown',()=>{pinta(1950);sale()})}
+
 /* arranque */
-render();precargar();
+render();inicio();
 (async()=>{const use=n=>almacen.use(n).catch(()=>null);
  use('assets').then(a=>{assets=a;soft()});use('downloads').then(a=>{dl=a;soft()});
  const lt=setTimeout(()=>{late=true;status()},1e4);db=await use('db');

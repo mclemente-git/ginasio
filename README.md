@@ -1,4 +1,4 @@
-# Diario de gimnasio
+# Inacio
 
 App personal de gimnasio para el móvil: rutinas, entrenos, calendario y ejercicios animados con su historial. Funciona sin conexión.
 
