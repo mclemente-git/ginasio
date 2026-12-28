@@ -197,7 +197,8 @@ const CAT=[...['Incline Leg Press','Smith Machine Calf Raise','Horizontal Leg Pr
 CAT.push(...[['bloque-pierna','Hip Thrust'],['bloque-pierna','Lying Leg Curl'],['bloque-pierna','Hip Adduction Machine'],['bloque-pierna','Hip Abduction Machine']].map(([b,name])=>({b,name,cat:2})));
 CAT.push(...[['bloque-pierna','Seated Leg Extension'],['bloque-pecho','High-to-Low Cable Fly'],['bloque-pecho','Cable Fly'],['bloque-pecho','Low-to-High Cable Fly'],['bloque-pecho','Pec Deck'],['bloque-espalda','V-Grip Lat Pulldown'],['bloque-otros','Dumbbell Wrist Curl'],['bloque-otros','Cable Reverse Wrist Curl'],['bloque-otros','Machine Crunch']].map(([b,name])=>({b,name,cat:3})));
 /* animaciones cuyo archivo no se llama como el ejercicio */
-const ARCH={'military-press':'military-press-mancuernas'},arch=a=>'ejercicios/discos/'+(ARCH[a]||a);
+/* imagen publicada con otro nombre: así los móviles descargan la corregida en vez de la que tienen en caché */
+const ARCH={'military-press':'military-press-mancuernas','cable-hammer-curl':'cable-hammer-curl-2','ez-bar-curl':'ez-bar-curl-2','cable-triceps-pushdown':'cable-triceps-pushdown-2'},arch=a=>'ejercicios/discos/'+(ARCH[a]||a);
 const slug=n=>key(n).replace(/[^a-z0-9]+/g,'-'),ANIM=new Set([...CAT.map(c=>slug(c.name)),'reverse-barbell-curl']);// el último ya no se ofrece, pero puede estar en entrenos guardados
 const anim=e=>ANIM.has(e.anim)?e.anim:ANIM.has(slug(e.name))?slug(e.name):'';
 /* las imágenes pequeñas se guardan ya descodificadas al abrir la app, para que salgan al instante en cada página */
