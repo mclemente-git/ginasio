@@ -1,5 +1,5 @@
 /* Permite abrir la app sin conexión. Hay que subir VERSION en cada cambio para que llegue a los móviles. */
-const VERSION='17',CACHE='diario-gimnasio-'+VERSION;
+const VERSION='18',CACHE='diario-gimnasio-'+VERSION;
 /* las animaciones van aparte para no descargarlas otra vez en cada versión: sube este número solo si cambia alguna ya publicada */
 const ANIMACIONES='ejercicios-gimnasio-2';
 const ARCHIVOS=['./','almacen.js','manifest.webmanifest','iconos/levantador-blanco-180.png','iconos/levantador-blanco-192.png','iconos/levantador-blanco-512.png',

@@ -67,7 +67,7 @@ nav [aria-current]{color:var(--ink);font-weight:600}nav button span{border-botto
 #cab{position:relative;z-index:5;background:var(--soft);padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,calc(50% - 520px)) 8px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;min-height:62px}
 /* instalada: con la barra de estado aparte (.corta), iOS difumina los primeros 34 px de la página y no lo indica en safe-area */
 .app #cab{padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 8px))}.app.corta #cab{padding-top:max(36px,calc(env(safe-area-inset-top,0px) + 8px))}
-#cab .izq{line-height:1.2}#cab .izq b{display:block;font:700 16px/1.25 Unbounded,sans-serif;white-space:nowrap}#cab .izq span{font-size:14px;color:var(--mut);white-space:nowrap}#cab .der{display:flex;justify-content:flex-end}#cab .logo{width:48px;height:44px;overflow:visible;display:block}
+#cab .izq{line-height:1.2}#cab .izq b{display:block;font:700 16px/1.25 Unbounded,sans-serif;white-space:nowrap}#cab .izq span{font-size:14px;color:var(--mut);white-space:nowrap}#cab .der{display:flex;justify-content:flex-end}#cab .mascota{border:0;padding:0;min-height:44px;border-radius:10px;-webkit-tap-highlight-color:transparent}#cab .logo{width:48px;height:44px;overflow:visible;display:block}
 #cab .ib{border:0;min-width:44px;min-height:44px;padding:0}#cab .ib svg,#cab .vol svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}#cab .vol{border:0;padding:0 8px 0 0;min-height:44px;gap:4px;justify-self:start}
 #aj{position:absolute;left:0;right:0;top:100%;height:max(33.33vh,270px);overflow-y:auto;background:var(--soft);padding:14px max(16px,calc(50% - 520px)) 16px;display:grid;gap:12px;align-content:start;border-top:1px solid var(--line);border-radius:0 0 16px 16px}
 #velo{position:fixed;inset:0;background:#0008;z-index:4}@keyframes baja{from{opacity:0;transform:translateY(-10px)}}.abre{animation:baja .2s ease-out}
@@ -268,7 +268,7 @@ function cabecera(){const sub=S.fic||S.ses||S.ed,cal=S.v==='calendario'&&!sub,t=
  else if(cal){const[y,m]=S.mon.split('-').map(Number),f=new Date(y,m-1,1),n=new Set(sessions().filter(s=>s.status==='done'&&s.date.slice(0,7)===S.mon).map(s=>s.date)).size;izq=`<div class="izq"><b>${y===new Date().getFullYear()?cap(f.toLocaleDateString('es-ES',{month:'long'})):cap(f.toLocaleDateString('es-ES',{month:'short'}))+' '+y}</b><span>${n} ${n===1?'día entrenado':'días entrenados'}</span></div>`;der=`<button class="ib" data-a="mon" data-x="-1" aria-label="Mes anterior">${LADO(-1)}</button><button class="ib" data-a="mon" data-x="1" aria-label="Mes siguiente">${LADO(1)}</button>`}
  else if(S.v==='hoy')izq=`<div class="izq"><b>${cap(fd(t,{weekday:'short',day:'numeric',month:'short'}))}</b><span>${opened()?'Entreno a medias':sessions().some(s=>s.date===t&&s.status==='done')?'Entreno hecho':'Sin entrenar'}</span></div>`;
  else izq=`<div class="izq"><b>${cap(S.v)}</b></div>`;
- return `${izq}${LOGO}<div class="der">${der}<button class="ib" data-a="aj" aria-label="Ajustes" aria-expanded="${S.aj}">${DOTS}</button></div>${S.aj?`<div id="aj" class="${S.ajv?'':'abre'}" role="region" aria-label="Ajustes"><h2>Copia de seguridad</h2>${copiaSeg()}</div>`:''}`}
+ return `${izq}<button class="mascota" aria-label="Inacio, la mascota. Toca para que haga un ejercicio">${LOGO}</button><div class="der">${der}<button class="ib" data-a="aj" aria-label="Ajustes" aria-expanded="${S.aj}">${DOTS}</button></div>${S.aj?`<div id="aj" class="${S.ajv?'':'abre'}" role="region" aria-label="Ajustes"><h2>Copia de seguridad</h2>${copiaSeg()}</div>`:''}`}
 let mapaV=new Set();
 function hoy(){const t=today(),d=new Date(),op=opened(),wk=[...Array(7)].map((_,i)=>plus(lunes(d),i)),h=hechos(d);
  const capas=BLOQ.filter(b=>h.has(b.id)).map(b=>`<img class="${mapaV.has(b.id)?'':'entra'}" src="${pic(mapaDe(b.id))}" decoding="sync" alt="">`).join('');mapaV=h;
@@ -445,6 +445,52 @@ addEventListener('change',async e=>{const t=e.target,a=t.dataset?.f,f=t.files?.[
  S.msg='Guardando foto…';const lb=t.closest('.btn');if(lb)lb.firstChild.data='Guardando…';
  try{const r=await assets.upload(await shrink(f));if(fi){S.fic=fi;C.lib[fi].asset=r.id;sf()}else{const q=C.routines[ed];if(q?.exercises[x]){q.exercises[x].asset=r.id;save('routines',ed,q)}}S.msg=''}catch{S.msg='No se ha podido guardar la foto. Puede que falte espacio en el dispositivo.';err=a==='ex'?S.msg:err;status()}render()});
 
+/* movimiento del levantador (lienzo de 110 × 100 del logo) */
+const tramo=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),suave=x=>x*x*x*(x*(6*x-15)+10),llega=x=>1-(1-x)**3,mez=(a,b,x)=>a+(b-a)*x;
+/* articulación entre dos puntos con los dos huesos de largo fijo; lado elige hacia dónde dobla */
+const dobla=(x,y,X,Y,l,m,lado)=>{const dx=X-x,dy=Y-y,d=Math.max(.01,Math.min(Math.hypot(dx,dy),l+m)),a=(l*l-m*m+d*d)/(2*d),h=Math.sqrt(Math.max(0,l*l-a*a))*lado;return[x+(dx*a-dy*h)/d,y+(dy*a+dx*h)/d]};
+const n=x=>x.toFixed(2);
+
+/* mascota: al tocar el logo de la cabecera hace un ejercicio. Una postura es un objeto de números, así se puede mezclar cualquiera con cualquiera sin saltos.
+   x,c: desplazamiento del cuerpo · r: giro completo · mi,md: manos · ci,cd: hacia dónde doblan los codos · pi,pd: pies · ro: apertura de rodillas
+   bx,by,bg,bs,bo: barra (posición, giro, ancho, opacidad) · dis: discos · man: mancuernas · com,fa: comba y su fase · cab: cabeza */
+const POSE={x:0,c:0,r:0,mix:35,miy:21,mdx:75,mdy:21,ci:1,cd:1,pix:33,piy:95,pdx:77,pdy:95,ro:1,bx:55,by:20,bg:0,bs:1,bo:1,dis:1,man:0,com:0,fa:0,cab:0};
+const ola=x=>(1-Math.cos(x*2*Math.PI))/2,par=(ix,iy,q={})=>({mix:ix,miy:iy,mdx:110-ix,mdy:iy,...q}),pies=(x,y=95)=>({pix:x,piy:y,pdx:110-x,pdy:y});
+const SIN={bo:0,dis:0};
+const EJERCICIO={
+ press:[2300,t=>{const k=ola(t*2),c=-12+3*k,y=mez(20+c,44+c,k);return{c,...par(35,y+1),by:y,...pies(37)}}],
+ sentadilla:[2400,t=>{const c=mez(-17,3,ola(t*2));return{c,...par(33,46+c),by:45+c,...pies(35)}}],
+ curl:[2400,t=>{const k=ola(t*2),c=-15,y=mez(68+c,49+c,k);return{c,...par(37-2*k,y),ci:-1,cd:-1,by:y,...pies(41),ro:.6}}],
+ dominadas:[2700,t=>{const k=ola(t*2),c=mez(-10,-26,k),b=Math.sin(t*4*Math.PI)*2;return{c,...par(31,12),by:11,dis:0,ro:.55,pix:46+b,pdx:64+b,piy:c+110-6*k,pdy:c+110-6*k}}],
+ saltos:[2300,t=>{const k=ola(t*4),a=mez(1.05,-1.12,k),c=-15-5*Math.abs(Math.sin(t*4*Math.PI*2));return{...SIN,c,...par(40-24*Math.cos(a),45+c+24*Math.sin(a)),ci:0,cd:0,...pies(mez(46,28,k),95-4*Math.abs(Math.sin(t*8*Math.PI))),ro:.35}}],
+ comba:[2600,t=>{const v=t*5,h=Math.max(0,Math.cos((v-.5)*2*Math.PI))**1.5*9,c=-13-h,g=v*2*Math.PI;return{...SIN,com:1,fa:v,c,...par(24+1.5*Math.cos(g),59+c+1.5*Math.sin(g)),ci:-1,cd:-1,...pies(46,95-h),ro:.45}}],
+ laterales:[2500,t=>{const a=mez(1.2,-.06,ola(t*2)),c=-15;return{...SIN,man:1,c,...par(40-24*Math.cos(a),45+c+24*Math.sin(a)),ci:-.3,cd:-.3,...pies(41),ro:.6}}],
+ pino:[3000,t=>{const c=mez(0,-13,ola(t*2)),b=Math.sin(t*6*Math.PI)*2;return{...SIN,r:180,c,...par(35,21),pix:49+b,pdx:61+b,piy:c+113,pdy:c+113,ro:.4}}],
+ biceps:[2300,t=>{const k=ola(t*3),c=-15+1.5*k;return{...SIN,c,...par(mez(24,29,k),mez(27,30,k)+c),ci:1.15,cd:1.15,...pies(38),ro:.7,cab:Math.sin(t*4*Math.PI)*2.5}}],
+ malabares:[2700,t=>{const u=tramo(t,.22,.72),v=Math.sin(u*Math.PI),d=ola(tramo(t,0,.24))+.6*ola(tramo(t,.68,.98)),c=-5+7*d,m=u>0&&u<1?6*v:0;return{c,...par(35-m,21+c+m*.6),by:20+c-16*v,bs:Math.cos(u*4*Math.PI),...pies(36),cab:0}}]};
+const mascota={cola:[],id:0};
+function dibuja(v,p){let g=v.querySelector('.x');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','x');g.innerHTML='<path fill="none" stroke="#1f9a52" stroke-width="3.5" stroke-linecap="round"/>'+'<g><path d="M-9 0H9" stroke="#17191d" stroke-width="4"/><rect x="-13" y="-8" width="6" height="16" rx="2.500" fill="#d5213d"/><rect x="7" y="-8" width="6" height="16" rx="2.500" fill="#d5213d"/></g>'.repeat(2);v.append(g)}
+ const [barra,brazos,torso,piernas]=v.querySelectorAll(':scope>g:first-child path'),cabeza=v.querySelector('circle'),{x,c}=p,giro=`rotate(${n(p.r)} 55 57)`;
+ const [ax,ay]=dobla(p.mix,p.miy,40+x,45+c,12.26,12.26,p.ci),[bx,by]=dobla(p.mdx,p.mdy,70+x,45+c,12.26,12.26,-p.cd),[kx,ky]=dobla(49+x,71+c,p.pix,p.piy,22.36,28.64,p.ro),[jx,jy]=dobla(61+x,71+c,p.pdx,p.pdy,22.36,28.64,-p.ro);
+ brazos.setAttribute('d',`M${n(p.mix)} ${n(p.miy)}L${n(ax)} ${n(ay)}L${n(40+x)} ${n(45+c)}Q${n(42+x)} ${n(50+c)} ${n(48+x)} ${n(50+c)}H${n(62+x)}Q${n(68+x)} ${n(50+c)} ${n(70+x)} ${n(45+c)}L${n(bx)} ${n(by)}L${n(p.mdx)} ${n(p.mdy)}`);
+ piernas.setAttribute('d',`M${n(49+x)} ${n(71+c)}L${n(kx)} ${n(ky)}L${n(p.pix)} ${n(p.piy)}h-8M${n(61+x)} ${n(71+c)}L${n(jx)} ${n(jy)}L${n(p.pdx)} ${n(p.pdy)}h8`);
+ torso.setAttribute('transform',`${giro} translate(${n(x)} ${n(c)})`);cabeza.setAttribute('transform',`${giro} translate(${n(x+p.cab)} ${n(c)})`);brazos.setAttribute('transform',giro);piernas.setAttribute('transform',giro);
+ const b=`translate(${n(p.bx)} ${n(p.by)}) rotate(${n(p.bg)}) scale(${n(p.bs)} 1) translate(-55 -20)`;barra.setAttribute('transform',b);barra.style.opacity=p.bo;
+ v.querySelectorAll(':scope>g:not(:first-child):not(.x)').forEach(d=>{d.setAttribute('transform',b);d.style.opacity=p.dis});
+ const [cu,m1,m2]=g.children,k=Math.cos(p.fa*2*Math.PI),Y=p.miy+(k>0?64:81)*-k;
+ cu.setAttribute('d',`M${n(p.mix)} ${n(p.miy)}C${n(p.mix-16)} ${n(Y)} ${n(p.mdx+16)} ${n(Y)} ${n(p.mdx)} ${n(p.mdy)}`);cu.style.opacity=p.com;
+ m1.setAttribute('transform',`translate(${n(p.mix)} ${n(p.miy)})`);m2.setAttribute('transform',`translate(${n(p.mdx)} ${n(p.mdy)})`);m1.style.opacity=m2.style.opacity=p.man}
+const mezcla=(a,b,k)=>{const o={};for(const i in POSE)o[i]=a[i]+(b[i]-a[i])*k;return o};
+function ejercita(cual){const m=mascota;if(!cual){if(!m.cola.length){m.cola=Object.keys(EJERCICIO).sort(()=>Math.random()-.5);if(m.cola[0]===m.ultimo)m.cola.push(m.cola.shift())}cual=m.cola.shift()}
+ m.ultimo=cual;const[dur,f]=EJERCICIO[cual],id=++m.id;let t=0,antes,de=m.pose||POSE,fin=null;
+ const paso=ahora=>{if(id!==m.id)return;const v=$('#cab .logo');t+=antes===undefined?0:Math.min(34,ahora-antes);antes=ahora;
+  if(t<dur)m.pose=mezcla(de,{...POSE,...f(t/dur)},suave(tramo(t,0,340)));
+  else{fin??=m.pose;m.pose=mezcla(fin,POSE,suave(tramo(t,dur,dur+380)))}
+  if(t>=dur+380){m.pose=null;if(v)v.outerHTML=LOGO;return}
+  /* si la cabecera se vuelve a pintar a mitad, sigue en el logo nuevo */
+  if(v)dibuja(v,m.pose);requestAnimationFrame(paso)};requestAnimationFrame(paso)}
+$('#cab').addEventListener('click',e=>{if(e.target.closest('.mascota'))ejercita()});
+
 /* animación de inicio: carga los discos, levanta la barra hasta la postura del logo y vuela a su sitio en la cabecera */
 function inicio(){const I=$('#ini'),v=I.querySelector('svg'),raiz=document.documentElement,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;let fin=false;
  const acaba=()=>{raiz.classList.remove('ini');I.remove();precargar()};
@@ -454,10 +500,6 @@ function inicio(){const I=$('#ini'),v=I.querySelector('svg'),raiz=document.docum
  v.innerHTML=LOGO.replace(/^<svg[^>]*>|<\/svg>$/g,'');raiz.classList.add('ini');const rotulo=I.querySelector('b');rotulo.innerHTML=[...'Inacio'].map(x=>`<span>${x}</span>`).join('');const letras=[...rotulo.children];
  if(quieto){v.style.opacity=1;letras.forEach(l=>l.style.opacity=1);setTimeout(sale,450);return}
  const [barra,brazos,torso,piernas]=v.querySelectorAll('path'),cabeza=v.querySelector('circle'),discos=[...v.querySelectorAll('rect')];
- const tramo=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),suave=x=>x*x*x*(x*(6*x-15)+10),llega=x=>1-(1-x)**3,mez=(a,b,x)=>a+(b-a)*x;
- /* articulación entre dos puntos con los dos huesos de largo fijo; lado elige hacia dónde dobla */
- const dobla=(x,y,X,Y,l,m,lado)=>{const dx=X-x,dy=Y-y,d=Math.max(.01,Math.min(Math.hypot(dx,dy),l+m)),a=(l*l-m*m+d*d)/(2*d),h=Math.sqrt(Math.max(0,l*l-a*a))*lado;return[x+(dx*a-dy*h)/d,y+(dy*a+dx*h)/d]};
- const n=x=>x.toFixed(2);
  const pinta=t=>{
   const baja=suave(tramo(t,620,860)),sube=suave(tramo(t,820,1160)),encaja=suave(tramo(t,1080,1480));
   const c=-15+7*baja-11*sube+19*encaja,y=mez(47+c,20+c,suave(tramo(t,880,1200)));
