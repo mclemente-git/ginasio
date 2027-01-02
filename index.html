@@ -289,7 +289,7 @@ function calendario(){const[y,m]=S.mon.split('-').map(Number),f=new Date(y,m-1,1
  const det=sessions().filter(s=>s.date===S.day&&(s.status==='open'||nsets(s)>0||s.note||!cuenta(s)));
  return `<div class="in two" style="gap:20px 48px"><section class="pan"><div class="week">${DL.map(x=>`<span class="dow">${x}</span>`).join('')}${'<span></span>'.repeat(wd(f))}${[...Array(n)].map((_,i)=>dayBtn(new Date(y,m-1,i+1),1)).join('')}</div>${S.day!==today()||S.mon!==today().slice(0,7)?'<button class="hoyb" data-a="hoy">Volver a hoy</button>':''}</section>
  <section><h2>${fd(S.day,{day:'numeric',month:'short',...(S.day.slice(0,4)===today().slice(0,4)?{}:{year:'numeric'})})}: ${esc(x.titulo)}</h2>${puede?marcar(S.day):'<p class="mut">Este día aún no ha llegado.</p>'}${S.msg?`<p class="mut" role="status">${esc(S.msg)}</p>`:''}
- ${x.its.length&&S.pick!==S.day?`<ul class="ejs filas">${x.its.map(i=>{const h=hist(i.name).filter(q=>q.d===S.day).at(-1);return fila(i,h?pauta(h.reps,h.sets,h.kg):'')}).join('')}</ul>`:''}
+ ${x.its.length&&S.pick!==S.day?`<ul class="ejs filas">${x.its.map(i=>{/* si ese día no se apuntó, el último guardado hasta entonces, con su fecha */const h=hist(i.name).filter(q=>q.d<=S.day).at(-1);return fila(i,h?pauta(h.reps,h.sets,h.kg)+(h.d===S.day?'':' · '+fd(h.d,{day:'numeric',month:'short',...(h.d.slice(0,4)===S.day.slice(0,4)?{}:{year:'2-digit'})})):'')}).join('')}</ul>`:''}
  ${x.ss.length?S.pick===S.day?eligeDia(S.day,x):`<button class="verde" data-a="abre" data-x="${S.day}">${MAS}Añadir ejercicios</button>`:''}
  ${det.map(s=>`<button data-a="ses" data-x="${s.id}">${s.status==='open'?'Continuar':'Ver series de'} ${esc(s.name)}</button>`).join('')}</section>${equilibrio(S.mon)}</div>`}
 
